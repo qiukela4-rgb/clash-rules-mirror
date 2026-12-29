@@ -1,8 +1,61 @@
 # clash-rules-mirror
 
-Clash / Mihomo 规则集的个人镜像，用于**防止上游规则源失效导致分流退化**。
+两样东西放一起：
 
-## 规则文件在哪
+1. **一份开箱可用的 Clash / Mihomo 扩展脚本** —— [`Script.js`](./Script.js)，复制粘贴即可
+2. **这套脚本依赖的规则集镜像** —— 防止上游规则源改名 / 归档 / 删库导致分流退化
+
+---
+
+## 一、直接使用脚本
+
+点开 [`Script.js`](./Script.js) → 右上角 **Raw** / 复制全文 → 粘贴到客户端。
+
+脚本里所有规则集地址已经指向本仓库的镜像（`@dist` 分支），**不需要你有自己的 GitHub 或改任何 URL**。
+
+### Clash Verge Rev（Windows / macOS / Linux）
+
+1. 「订阅」页 → 找到 **全局扩展脚本**（右上角脚本图标，或订阅卡片右键菜单）
+2. 把全文粘进去 → 保存
+3. 重启内核或重新应用配置
+
+> 对应磁盘文件是 `profiles/Script.js`。**只改磁盘文件不会生效**，必须在界面里保存一次，客户端才会重新生成运行配置。
+
+### FlClash（Android / Windows）
+
+1. 「配置」列表 → 长按 / 右键你的机场订阅卡片 → **扩展**
+2. 扩展模式切到 **脚本** → 前往配置脚本
+3. 右上角 **＋** → 通过 URL 导入，或「从零开始」粘贴全文 → 保存
+4. 回到订阅的扩展页，**选中这个脚本** → 返回，重新应用配置
+
+> 只保存脚本、没在订阅里选中 = 不生效。
+> 也可以从「工具 / 设置 → 进阶配置 → 脚本」进入同一个页面。
+
+### 必须做的三件事
+
+| # | 项目 | 说明 |
+|---|---|---|
+| 1 | **开 TUN / VPN** | 手机 FlClash 里叫 VPN。不开的话系统 DNS 不经过内核，脚本里的 DNS 配置全部白写 |
+| 2 | **FlClash 要关掉 DNS 覆写** | 进阶配置 → 网络：关闭「覆写 DNS」和「追加系统 DNS」，否则客户端会用默认 DNS 整块替换脚本的 DNS 方案 |
+| 3 | **改一行内网 DNS** | `nameserver-policy` 里 `"geosite:private": ["10.0.0.1"]` 的 `10.0.0.1`，换成你自己路由器地址（`.lan` / `.local` / `home.arpa` 靠它解析）。不改也不会出错，只是内网域名解析不了 |
+
+---
+
+## 二、脚本做了什么
+
+在原有订阅配置上**整体覆盖** DNS、代理组、规则三块：
+
+- **DNS**：fake-ip 模式；国内直连域名走阿里 / 腾讯 / 360 DoH；境外域名走 IP 形式的 Cloudflare / Google DoH 并经代理查询（`respect-rules`），避免直连被污染；引导 DNS 与代理节点域名只用国内 DNS，避免"代理解析代理自己"死循环
+- **分流**：广告拦截 → 微软 / 苹果 → 谷歌服务 → YouTube 单独分组 → 代理 → 直连 → IP 段兜底 → `MATCH` 故障兜底
+- **代理组**：`节点选择`（手动）+ 延迟选优 / 故障转移 / 两个负载均衡 + 各业务分组（谷歌、国外媒体、电报、ChatGPT、微软、苹果、广告过滤、全局直连、故障兜底）
+- **IPv6**：默认关闭（`ipv6: false`）。手机网络 IPv6 正常且需要的话可以改成 `true`
+- **规则集兜底**：体量大的 5 个规则集各配了一份上游副本，镜像拉不到时自动落到上游（见下）
+
+⚠️ 脚本会**完全替换**你订阅里的 `proxy-groups` / `rules` / `dns` / `rule-providers`。如果你已有自己的分流规则，需要手工合并，别直接覆盖。
+
+---
+
+## 三、规则文件在哪
 
 在 `dist` 分支（不在默认分支）。每次同步全量重写、单提交孤儿分支，所以仓库体积恒定在 ~10MB，不会随同步次数膨胀。
 
@@ -14,23 +67,35 @@ https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/blackm
 https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacubex/openai.yaml
 ```
 
-## 同步机制
+## 四、同步机制
 
 `.github/workflows/sync-rules.yml` 每周日 03:00 UTC 从上游拉取，也可在 Actions 页手动 `Run workflow`。
 
 - 上游：`Loyalsoldier/clash-rules@release`（13 个）+ `blackmatrix7/ios_rule_script@master`（openai）+ `MetaCubeX/meta-rules-dat@meta`（openai，活跃维护）
 - 任一下载失败则整个 job 失败，`dist` 分支保持上次成功的内容 —— **这就是兜底**
 - `blackmatrix7/ios_rule_script` 已归档，OpenAI 规则集停在 2025-06，只作覆盖补集；活跃维护的 `MetaCubeX` 版本一并同步，两份取并集
+- jsdelivr 有约 12 小时缓存，同步后不会立刻生效
 
-## 为什么不全量提交到默认分支
+## 五、三层兜底
+
+| 层 | 机制 | 覆盖场景 |
+|---|---|---|
+| 1 | **本地缓存** | 源拉不到时内核照常启动、继续用 `path` 里的旧缓存（缓存不会被删）。日常「源失效」基本都被这层挡住 |
+| 2 | **规则集镜像** | 上游改名 / 归档 / 删库，镜像里还有一份 |
+| 3 | **上游副本** | 换机器 / 清缓存时镜像恰好也拉不到，`*-upstream` 规则接管 |
+
+第 3 层原理：Mihomo 的 provider 只支持单个 `url`，没有原生主备；但 provider 拉取失败不会让内核起不来，只是该 provider 为空、`RULE-SET` 不匹配，于是落到紧跟在后面的上游规则。镜像正常时这条上游规则永远走不到。
+
+## 六、为什么不全量提交到默认分支
 
 `reject.yaml` 约 6.4MB、`direct.yaml` 约 2.2MB，每周全量提交会让 git 历史一年涨到数百 MB。孤儿分支 + force push 让历史恒为一提交。
 
-## 许可
+## 七、许可
 
 规则数据版权归上游作者，本仓库仅作原样镜像分发：
 
 - `rules/loyalsoldier/*` — [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)，GPL-3.0
 - `rules/blackmatrix7/openai.yaml` — [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)，GPL-2.0
+- `rules/metacubex/openai.yaml` — [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)，GPL-3.0
 
 详见 `NOTICE.md`。
