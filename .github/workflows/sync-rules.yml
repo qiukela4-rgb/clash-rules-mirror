@@ -1,0 +1,63 @@
+name: sync-rules
+
+on:
+  schedule:
+    - cron: "0 3 * * 0" # 每周日 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-rules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch upstream rules
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/dist"
+          mkdir -p "$out/rules/loyalsoldier" "$out/rules/blackmatrix7"
+
+          base="https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release"
+          for f in reject icloud apple google proxy direct private gfw tld-not-cn telegramcidr cncidr lancidr applications; do
+            curl -fsSL --retry 3 --retry-delay 5 "$base/$f.txt" -o "$out/rules/loyalsoldier/$f.yaml"
+            test -s "$out/rules/loyalsoldier/$f.yaml"
+          done
+
+          curl -fsSL --retry 3 --retry-delay 5 \
+            "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml" \
+            -o "$out/rules/blackmatrix7/openai.yaml"
+          test -s "$out/rules/blackmatrix7/openai.yaml"
+
+          echo "DIST=$out" >> "$GITHUB_ENV"
+
+      # 全量重写 dist 分支（单提交孤儿分支），仓库体积恒定在 ~10MB，不累积历史
+      - name: Publish to dist branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          git init -q pub
+          cd pub
+          cp -r "$DIST/rules" ./rules
+          {
+            echo "# 规则镜像快照"
+            echo
+            echo "由 GitHub Actions 从上游同步，每次全量重写（孤儿分支单提交，不累积历史）。"
+            echo
+            echo "- 最后同步：$(date -u +%F)"
+            echo "- 来源：Loyalsoldier/clash-rules（13 个）、blackmatrix7/ios_rule_script（openai）"
+          } > SYNC.md
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "sync $(date -u +%F)"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@${SERVER#https://}/${REPO}.git"
+          git push -q --force origin HEAD:dist
