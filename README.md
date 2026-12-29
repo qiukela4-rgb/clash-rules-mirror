@@ -47,6 +47,15 @@ A ready-to-use Clash / Mihomo override script, plus the rule-set mirror it depen
 | 2 | **FlClash 要关掉 DNS 覆写** | 进阶配置 → 网络：关闭「覆写 DNS」和「追加系统 DNS」，否则客户端会用默认 DNS 整块替换脚本的 DNS 方案 |
 | 3 | **确认内网 DNS 里有你的路由器** | `nameserver-policy` 的 `geosite:private` 已预填 6 个常见默认网关：`192.168.1.1` / `192.168.0.1` / `192.168.31.1` / `192.168.3.1` / `192.168.50.1` / `10.0.0.1`，覆盖大多数家用路由器。`.lan` / `.local` / `home.arpa` 靠它解析。你的网关不在其中就加一个（Windows 下执行 `ipconfig`，看「默认网关」）。**多填无害**——会并发查询、取最快应答，填错只是那个 IP 没响应 |
 
+### 用手机流量能用吗？
+
+**能用，同一份脚本不用改。** TUN / VPN 是应用层接管，所有 App 的出站流量都先过内核，底下是 WiFi 还是蜂窝网络它不关心——分流规则、代理组、DNS 在流量下完全一样。
+
+两个和流量有关、但都不影响正常上网的细节：
+
+- **那 6 个路由器网关在流量下是「死」的**：没有路由，查询会超时。受影响只有 `.lan` / `.local` / `home.arpa` 这类内网域名——在流量下这些名字本来就没有意义。正常上网、刷视频、开网页不走这条路径
+- **IPv6 要留意**：国内手机流量基本都有原生 IPv6。脚本里 `ipv6: false`（顶层和 DNS 各一处），内核不返回 AAAA，App 拿不到 IPv6 地址就会走 IPv4 过 VPN。**请让 FlClash 设置里的 IPv6 开关也保持关闭**，跟脚本一致；如果哪天把脚本改成 `ipv6: true`，FlClash 那边也要一起打开。否则硬编码 IPv6 的流量可能绕过 VPN 走蜂窝直连
+
 ## 二、脚本做了什么
 
 在原有订阅配置上**整体覆盖** DNS、代理组、规则三块：
@@ -147,6 +156,15 @@ Every rule-set URL inside already points at this repo's mirror (the `@dist` bran
 | 1 | **Enable TUN / VPN** | Called "VPN" in FlClash on Android. Without it the system DNS bypasses the core and every DNS setting in the script is wasted |
 | 2 | **Disable DNS override in FlClash** | Advanced → Network: turn off "Override DNS" and "Append system DNS", otherwise the client replaces the script's DNS block wholesale |
 | 3 | **Make sure your router is in the LAN DNS list** | `geosite:private` under `nameserver-policy` ships with 6 common default gateways pre-filled: `192.168.1.1` / `192.168.0.1` / `192.168.31.1` / `192.168.3.1` / `192.168.50.1` / `10.0.0.1` — that covers most home routers. `.lan` / `.local` / `home.arpa` resolve through it. If your gateway is not among them, add it (`ipconfig` on Windows shows the default gateway). **Extra entries are harmless** — they are queried concurrently and the fastest reply wins, so a wrong IP simply never answers |
+
+### Does it work on mobile data?
+
+**Yes — the same script, no changes needed.** TUN / VPN interception happens at the application layer: every app's outbound traffic goes through the core first, and the core does not care whether the link underneath is Wi-Fi or cellular. Routing rules, proxy groups and DNS behave identically on mobile data.
+
+Two mobile-data details, neither of which affects normal browsing:
+
+- **The 6 router gateways are unreachable on mobile data**: there is no route to them, so those queries time out. Only `.lan` / `.local` / `home.arpa` hostnames are affected — and on mobile data those names are meaningless anyway. Normal browsing, video and web traffic never takes that path
+- **Watch out for IPv6**: mobile networks in China usually have native IPv6. The script sets `ipv6: false` (in both the top level and the DNS block), so the core returns no AAAA and apps fall back to IPv4 through the VPN. **Keep the IPv6 toggle in FlClash's settings off as well**, matching the script. If you ever change the script to `ipv6: true`, turn that toggle on too — otherwise traffic with a hard-coded IPv6 address may bypass the VPN and go straight out over cellular
 
 ## 2. What the script does
 
