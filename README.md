@@ -1,15 +1,23 @@
 # clash-rules-mirror
 
+**[中文](#中文) | [English](#english)**
+
+一份开箱可用的 Clash / Mihomo 扩展脚本 + 它依赖的规则集镜像。
+
+A ready-to-use Clash / Mihomo override script, plus the rule-set mirror it depends on.
+
+---
+
+# 中文
+
 两样东西放一起：
 
 1. **一份开箱可用的 Clash / Mihomo 扩展脚本** —— [`Script.js`](./Script.js)，复制粘贴即可
 2. **这套脚本依赖的规则集镜像** —— 防止上游规则源改名 / 归档 / 删库导致分流退化
 
----
-
 ## 一、直接使用脚本
 
-点开 [`Script.js`](./Script.js) → 右上角 **Raw** / 复制全文 → 粘贴到客户端。
+点开 [`Script.js`](./Script.js) → 右上角 **Raw** → 全选复制 → 粘贴到客户端。
 
 脚本里所有规则集地址已经指向本仓库的镜像（`@dist` 分支），**不需要你有自己的 GitHub 或改任何 URL**。
 
@@ -39,8 +47,6 @@
 | 2 | **FlClash 要关掉 DNS 覆写** | 进阶配置 → 网络：关闭「覆写 DNS」和「追加系统 DNS」，否则客户端会用默认 DNS 整块替换脚本的 DNS 方案 |
 | 3 | **改一行内网 DNS** | `nameserver-policy` 里 `"geosite:private": ["10.0.0.1"]` 的 `10.0.0.1`，换成你自己路由器地址（`.lan` / `.local` / `home.arpa` 靠它解析）。不改也不会出错，只是内网域名解析不了 |
 
----
-
 ## 二、脚本做了什么
 
 在原有订阅配置上**整体覆盖** DNS、代理组、规则三块：
@@ -52,8 +58,6 @@
 - **规则集兜底**：体量大的 5 个规则集各配了一份上游副本，镜像拉不到时自动落到上游（见下）
 
 ⚠️ 脚本会**完全替换**你订阅里的 `proxy-groups` / `rules` / `dns` / `rule-providers`。如果你已有自己的分流规则，需要手工合并，别直接覆盖。
-
----
 
 ## 三、规则文件在哪
 
@@ -72,6 +76,7 @@ https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacu
 `.github/workflows/sync-rules.yml` 每周日 03:00 UTC 从上游拉取，也可在 Actions 页手动 `Run workflow`。
 
 - 上游：`Loyalsoldier/clash-rules@release`（13 个）+ `blackmatrix7/ios_rule_script@master`（openai）+ `MetaCubeX/meta-rules-dat@meta`（openai，活跃维护）
+- 同步走 `raw.githubusercontent.com`，绕开 jsdelivr 的 CDN 缓存 —— 所以**本镜像通常比 jsdelivr 直连上游更新**（实测 `reject` 一项 jsdelivr 缓存比上游旧 3079 条）
 - 任一下载失败则整个 job 失败，`dist` 分支保持上次成功的内容 —— **这就是兜底**
 - `blackmatrix7/ios_rule_script` 已归档，OpenAI 规则集停在 2025-06，只作覆盖补集；活跃维护的 `MetaCubeX` 版本一并同步，两份取并集
 - jsdelivr 有约 12 小时缓存，同步后不会立刻生效
@@ -98,4 +103,103 @@ https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacu
 - `rules/blackmatrix7/openai.yaml` — [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)，GPL-2.0
 - `rules/metacubex/openai.yaml` — [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)，GPL-3.0
 
-详见 `NOTICE.md`。
+`Script.js` 为本仓库作者原创，遵循 GPL-3.0。详见 `NOTICE.md`。
+
+---
+
+# English
+
+Two things in one repo:
+
+1. **A ready-to-use Clash / Mihomo override script** — [`Script.js`](./Script.js). Copy, paste, done.
+2. **The rule-set mirror it depends on** — so an upstream rename, archiving or deletion never degrades your routing.
+
+## 1. Using the script
+
+Open [`Script.js`](./Script.js) → click **Raw** → select all → copy → paste into your client.
+
+Every rule-set URL inside already points at this repo's mirror (the `@dist` branch). **You do not need a GitHub account of your own, and you do not need to edit any URL.**
+
+### Clash Verge Rev (Windows / macOS / Linux)
+
+1. **Profiles** page → open **Global Extended Script** (script icon in the top-right, or the profile card's context menu)
+2. Paste the whole file → Save
+3. Restart the core, or re-apply the profile
+
+> The file on disk is `profiles/Script.js`. **Editing the file directly has no effect** — you must save once through the UI so the client regenerates its runtime config.
+
+### FlClash (Android / Windows)
+
+1. **Profiles** list → long-press / right-click your subscription card → **Extension**
+2. Switch the extension mode to **Script** → go to config script
+3. Tap **＋** → import from URL, or "start from scratch" and paste → Save
+4. Go back to the profile's extension page and **select this script** → return and re-apply
+
+> Saving the script without selecting it on the profile does nothing.
+> The same page is also reachable via **Tools / Settings → Advanced → Scripts**.
+
+### Three things you must do
+
+| # | Item | Why |
+|---|---|---|
+| 1 | **Enable TUN / VPN** | Called "VPN" in FlClash on Android. Without it the system DNS bypasses the core and every DNS setting in the script is wasted |
+| 2 | **Disable DNS override in FlClash** | Advanced → Network: turn off "Override DNS" and "Append system DNS", otherwise the client replaces the script's DNS block wholesale |
+| 3 | **Change one LAN DNS entry** | In `nameserver-policy`, replace `10.0.0.1` in `"geosite:private": ["10.0.0.1"]` with your own router's address (that is what resolves `.lan` / `.local` / `home.arpa`). Leaving it unchanged is harmless — LAN hostnames just won't resolve |
+
+## 2. What the script does
+
+It **overwrites** three blocks on top of your existing subscription: DNS, proxy groups, and rules.
+
+- **DNS**: fake-IP mode; domestic direct domains resolve via AliDNS / DNSPod / 360 DoH; foreign domains resolve via IP-form Cloudflare / Google DoH **through the proxy** (`respect-rules`) so they cannot be poisoned on the direct path; bootstrap and proxy-server DNS use domestic resolvers only, avoiding a "proxy resolving the proxy itself" loop
+- **Routing**: ad-block → Microsoft / Apple → Google → YouTube (own group) → proxy → direct → IP ranges → `MATCH` fallback
+- **Proxy groups**: manual selector, latency test, fallback, two load-balancers, plus per-service groups (Google, foreign media, Telegram, ChatGPT, Microsoft, Apple, ad-block, direct, last-resort)
+- **IPv6**: off by default (`ipv6: false`). Turn it on if your mobile network has working IPv6
+- **Rule-set fallback**: the five largest rule sets each have an upstream duplicate; if the mirror is unreachable, routing falls through to upstream (details below)
+
+⚠️ The script **replaces** your subscription's `proxy-groups` / `rules` / `dns` / `rule-providers` entirely. If you already have custom routing rules, merge them manually — do not just overwrite.
+
+## 3. Where the rule files live
+
+On the `dist` branch (not the default branch). Every sync rewrites the whole branch as a single orphan commit, so the repo stays at roughly 10 MB instead of growing with each sync.
+
+jsdelivr URLs (put these straight into Clash):
+
+```
+https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/loyalsoldier/reject.yaml
+https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/blackmatrix7/openai.yaml
+https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacubex/openai.yaml
+```
+
+## 4. How syncing works
+
+`.github/workflows/sync-rules.yml` pulls from upstream every Sunday at 03:00 UTC. You can also trigger it manually from the Actions tab via `Run workflow`.
+
+- Upstreams: `Loyalsoldier/clash-rules@release` (13 files) + `blackmatrix7/ios_rule_script@master` (openai) + `MetaCubeX/meta-rules-dat@meta` (openai, actively maintained)
+- Syncing goes through `raw.githubusercontent.com`, bypassing jsdelivr's CDN cache — so **this mirror is usually fresher than jsdelivr's own copy of upstream** (measured: jsdelivr's `reject` was 3,079 entries behind upstream)
+- If any download fails, the whole job fails and `dist` keeps its last good content — **that is the safety net**
+- `blackmatrix7/ios_rule_script` is archived; its OpenAI set froze in June 2025 and now serves only as a coverage supplement. The actively maintained `MetaCubeX` version is mirrored alongside it, and the two are unioned
+- jsdelivr caches for about 12 hours, so a sync is not visible immediately
+
+## 5. Three layers of fallback
+
+| Layer | Mechanism | Covers |
+|---|---|---|
+| 1 | **Local cache** | When a source is unreachable the core still starts and keeps using the old file at `path` (cache is never deleted). This layer absorbs almost every real-world "source is down" event |
+| 2 | **Rule-set mirror** | Upstream renamed, archived or deleted — the mirror still has a copy |
+| 3 | **Upstream duplicate** | New machine or cleared cache *and* the mirror is unreachable: the `*-upstream` rules take over |
+
+Why layer 3 works: a Mihomo provider accepts only a single `url` — there is no native primary/backup. But a failed provider fetch does **not** stop the core from starting; that provider simply stays empty, its `RULE-SET` never matches, and evaluation falls through to the upstream rule placed right after it. While the mirror is healthy, that upstream rule is never reached.
+
+## 6. Why not commit everything to the default branch
+
+`reject.yaml` is about 6.4 MB and `direct.yaml` about 2.2 MB. Committing them weekly would grow git history by hundreds of MB per year. An orphan branch plus force push keeps history at exactly one commit.
+
+## 7. License
+
+Rule data belongs to its upstream authors; this repo redistributes it verbatim:
+
+- `rules/loyalsoldier/*` — [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules), GPL-3.0
+- `rules/blackmatrix7/openai.yaml` — [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script), GPL-2.0
+- `rules/metacubex/openai.yaml` — [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat), GPL-3.0
+
+`Script.js` is original work by this repo's author, licensed GPL-3.0. See `NOTICE.md` for details.
