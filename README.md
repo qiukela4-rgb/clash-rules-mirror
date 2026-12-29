@@ -91,6 +91,8 @@ https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacu
 
 第 3 层原理：Mihomo 的 provider 只支持单个 `url`，没有原生主备；但 provider 拉取失败不会让内核起不来，只是该 provider 为空、`RULE-SET` 不匹配，于是落到紧跟在后面的上游规则。镜像正常时这条上游规则永远走不到。
 
+第 3 层刻意挂在 `raw.githubusercontent.com`，与镜像用的 jsdelivr **不是同一个主机** —— jsdelivr 整体不可用时它还能救场，而且没有 CDN 缓存、内容最新。下载走 `proxy` 组，所以可达性不成问题。
+
 ## 六、为什么不全量提交到默认分支
 
 `reject.yaml` 约 6.4MB、`direct.yaml` 约 2.2MB，每周全量提交会让 git 历史一年涨到数百 MB。孤儿分支 + force push 让历史恒为一提交。
@@ -189,6 +191,8 @@ https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacu
 | 3 | **Upstream duplicate** | New machine or cleared cache *and* the mirror is unreachable: the `*-upstream` rules take over |
 
 Why layer 3 works: a Mihomo provider accepts only a single `url` — there is no native primary/backup. But a failed provider fetch does **not** stop the core from starting; that provider simply stays empty, its `RULE-SET` never matches, and evaluation falls through to the upstream rule placed right after it. While the mirror is healthy, that upstream rule is never reached.
+
+Layer 3 deliberately points at `raw.githubusercontent.com`, a **different host** from the mirror's jsdelivr — so it still works if jsdelivr as a whole goes down, and it carries no CDN cache, meaning the freshest content. Downloads go through the `proxy` group, so reachability is not a concern.
 
 ## 6. Why not commit everything to the default branch
 

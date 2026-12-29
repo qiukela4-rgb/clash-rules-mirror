@@ -91,11 +91,13 @@ const ruleProviders = {
   // 这里给体量大的 5 个规则集各配一份上游副本，规则里紧跟在镜像规则之后：
   // 镜像 provider 拿不到内容时（换机/清缓存且镜像拉不到）该 provider 为空、规则不匹配，
   // 于是落到下面这条上游规则；镜像正常时这条永远走不到，等于不生效。
-  "reject-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt", "path": "./ruleset/upstream/reject.yaml" },
-  "direct-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt", "path": "./ruleset/upstream/direct.yaml" },
-  "proxy-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt", "path": "./ruleset/upstream/proxy.yaml" },
-  "gfw-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt", "path": "./ruleset/upstream/gfw.yaml" },
-  "google-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://fastly.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/google.txt", "path": "./ruleset/upstream/google.yaml" }
+  // 刻意用 raw.githubusercontent（与镜像的 jsdelivr 不同主机）：
+  // jsdelivr 整体不可用时能救场，且 raw 无 CDN 缓存、内容最新。下载走 proxy 组，所以可达。
+  "reject-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt", "path": "./ruleset/upstream/reject.yaml" },
+  "direct-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt", "path": "./ruleset/upstream/direct.yaml" },
+  "proxy-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt", "path": "./ruleset/upstream/proxy.yaml" },
+  "gfw-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt", "path": "./ruleset/upstream/gfw.yaml" },
+  "google-upstream": { ...ruleProviderCommon, "behavior": "domain", "url": "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt", "path": "./ruleset/upstream/google.yaml" }
 };
 
 // 规则
