@@ -17,9 +17,9 @@ https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/blackm
 
 `.github/workflows/sync-rules.yml` 每周日 03:00 UTC 从上游拉取，也可在 Actions 页手动 `Run workflow`。
 
-- 上游：`Loyalsoldier/clash-rules@release`（13 个）+ `blackmatrix7/ios_rule_script@master`（openai）
+- 上游：`Loyalsoldier/clash-rules@release`（13 个）+ `blackmatrix7/ios_rule_script@master`（openai）+ `MetaCubeX/meta-rules-dat@meta`（openai，活跃维护）
 - 任一下载失败则整个 job 失败，`dist` 分支保持上次成功的内容 —— **这就是兜底**
-- 上游之一（blackmatrix7/ios_rule_script）已归档，仍可下载但不再更新；镜像保留现状
+- `blackmatrix7/ios_rule_script` 已归档，OpenAI 规则集停在 2025-06，只作覆盖补集；活跃维护的 `MetaCubeX` 版本一并同步，两份取并集
 
 ## 为什么不全量提交到默认分支
 

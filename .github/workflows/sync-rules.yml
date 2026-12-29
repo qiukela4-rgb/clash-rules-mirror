@@ -28,10 +28,17 @@ jobs:
             test -s "$out/rules/loyalsoldier/$f.yaml"
           done
 
+          # blackmatrix7 仓库已归档（2025-06 停更），仅作覆盖补集保留
           curl -fsSL --retry 3 --retry-delay 5 \
             "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml" \
             -o "$out/rules/blackmatrix7/openai.yaml"
           test -s "$out/rules/blackmatrix7/openai.yaml"
+
+          mkdir -p "$out/rules/metacubex"
+          curl -fsSL --retry 3 --retry-delay 5 \
+            "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.yaml" \
+            -o "$out/rules/metacubex/openai.yaml"
+          test -s "$out/rules/metacubex/openai.yaml"
 
           echo "DIST=$out" >> "$GITHUB_ENV"
 
