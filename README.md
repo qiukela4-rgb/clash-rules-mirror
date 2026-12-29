@@ -45,7 +45,7 @@ A ready-to-use Clash / Mihomo override script, plus the rule-set mirror it depen
 |---|---|---|
 | 1 | **开 TUN / VPN** | 手机 FlClash 里叫 VPN。不开的话系统 DNS 不经过内核，脚本里的 DNS 配置全部白写 |
 | 2 | **FlClash 要关掉 DNS 覆写** | 进阶配置 → 网络：关闭「覆写 DNS」和「追加系统 DNS」，否则客户端会用默认 DNS 整块替换脚本的 DNS 方案 |
-| 3 | **改一行内网 DNS** | `nameserver-policy` 里 `"geosite:private": ["10.0.0.1"]` 的 `10.0.0.1`，换成你自己路由器地址（`.lan` / `.local` / `home.arpa` 靠它解析）。不改也不会出错，只是内网域名解析不了 |
+| 3 | **确认内网 DNS 里有你的路由器** | `nameserver-policy` 的 `geosite:private` 已预填 6 个常见默认网关：`192.168.1.1` / `192.168.0.1` / `192.168.31.1` / `192.168.3.1` / `192.168.50.1` / `10.0.0.1`，覆盖大多数家用路由器。`.lan` / `.local` / `home.arpa` 靠它解析。你的网关不在其中就加一个（Windows 下执行 `ipconfig`，看「默认网关」）。**多填无害**——会并发查询、取最快应答，填错只是那个 IP 没响应 |
 
 ## 二、脚本做了什么
 
@@ -146,7 +146,7 @@ Every rule-set URL inside already points at this repo's mirror (the `@dist` bran
 |---|---|---|
 | 1 | **Enable TUN / VPN** | Called "VPN" in FlClash on Android. Without it the system DNS bypasses the core and every DNS setting in the script is wasted |
 | 2 | **Disable DNS override in FlClash** | Advanced → Network: turn off "Override DNS" and "Append system DNS", otherwise the client replaces the script's DNS block wholesale |
-| 3 | **Change one LAN DNS entry** | In `nameserver-policy`, replace `10.0.0.1` in `"geosite:private": ["10.0.0.1"]` with your own router's address (that is what resolves `.lan` / `.local` / `home.arpa`). Leaving it unchanged is harmless — LAN hostnames just won't resolve |
+| 3 | **Make sure your router is in the LAN DNS list** | `geosite:private` under `nameserver-policy` ships with 6 common default gateways pre-filled: `192.168.1.1` / `192.168.0.1` / `192.168.31.1` / `192.168.3.1` / `192.168.50.1` / `10.0.0.1` — that covers most home routers. `.lan` / `.local` / `home.arpa` resolve through it. If your gateway is not among them, add it (`ipconfig` on Windows shows the default gateway). **Extra entries are harmless** — they are queried concurrently and the fastest reply wins, so a wrong IP simply never answers |
 
 ## 2. What the script does
 

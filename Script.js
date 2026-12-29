@@ -45,10 +45,22 @@ const dnsConfig = {
   "direct-nameserver": domesticNameservers,
   "proxy-server-nameserver": domesticNameservers,
   "nameserver-policy": {
-    // 修: 内网域名(.lan/.local/home.arpa 等)交给路由器 DNS 解析，
-    //     原来的 geosite:private 走国内公共 DoH 会 NXDOMAIN。
-    //     10.0.0.1 是路由器地址，按你自己的改成实际地址。
-    "geosite:private": ["10.0.0.1"],
+    // 内网域名（.lan / .local / home.arpa 等）交给路由器 DNS 解析。
+    // 原来是丢给国内公共 DoH 的，那些服务器解析不了内网域名，会 NXDOMAIN。
+    //
+    // ⚠️ 请把这一段换成你自己路由器的地址。
+    //    下面预填了几个最常见的默认网关，覆盖大多数家用路由器；
+    //    你的不在其中就自己加一个（多个会并发查询、取最快应答，填错不报错，
+    //    只是那个 IP 没响应而已，不影响正确的那个）。
+    //    完全不知道该填什么：Windows 里执行 ipconfig，看「默认网关」那一行。
+    "geosite:private": [
+      "192.168.1.1",   // 最常见
+      "192.168.0.1",   // 常见
+      "192.168.31.1",  // 小米 / Redmi
+      "192.168.3.1",   // 华为 / 荣耀
+      "192.168.50.1",  // 华硕
+      "10.0.0.1"       // OpenWrt / iStoreOS 常见
+    ],
     "geosite:cn,geolocation-cn": domesticNameservers,
     "geosite:google,youtube,telegram,gfw,geolocation-!cn": foreignNameservers
   }
