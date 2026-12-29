@@ -11,6 +11,7 @@ jsdelivr 地址（Clash 里直接填这个）：
 ```
 https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/loyalsoldier/reject.yaml
 https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/blackmatrix7/openai.yaml
+https://fastly.jsdelivr.net/gh/qiukela4-rgb/clash-rules-mirror@dist/rules/metacubex/openai.yaml
 ```
 
 ## 同步机制
